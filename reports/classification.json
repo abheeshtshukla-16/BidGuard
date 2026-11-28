@@ -1,0 +1,133 @@
+{
+  "results": [
+    {
+      "model": "Naive Bayes",
+      "accuracy": 0.9796,
+      "macro_f1": 0.9798
+    },
+    {
+      "model": "Logistic Regression",
+      "accuracy": 0.9796,
+      "macro_f1": 0.9802
+    },
+    {
+      "model": "Linear SVM",
+      "accuracy": 0.9847,
+      "macro_f1": 0.985
+    }
+  ],
+  "best": "Linear SVM",
+  "report": {
+    "GST": {
+      "precision": 1.0,
+      "recall": 0.9836065573770492,
+      "f1-score": 0.9917355371900827,
+      "support": 61.0
+    },
+    "PAN": {
+      "precision": 0.9710144927536232,
+      "recall": 0.9852941176470589,
+      "f1-score": 0.9781021897810219,
+      "support": 68.0
+    },
+    "TURNOVER": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 56.0
+    },
+    "EXPERIENCE": {
+      "precision": 1.0,
+      "recall": 0.9558823529411765,
+      "f1-score": 0.9774436090225563,
+      "support": 68.0
+    },
+    "EMD": {
+      "precision": 1.0,
+      "recall": 0.9868421052631579,
+      "f1-score": 0.9933774834437086,
+      "support": 76.0
+    },
+    "MSME": {
+      "precision": 0.9402985074626866,
+      "recall": 1.0,
+      "f1-score": 0.9692307692307692,
+      "support": 63.0
+    },
+    "accuracy": 0.9846938775510204,
+    "macro avg": {
+      "precision": 0.9852188333693849,
+      "recall": 0.9852708555380737,
+      "f1-score": 0.9849815981113564,
+      "support": 392.0
+    },
+    "weighted avg": {
+      "precision": 0.9853770190749889,
+      "recall": 0.9846938775510204,
+      "f1-score": 0.9847734930880069,
+      "support": 392.0
+    }
+  },
+  "top_features": {
+    "EMD": [
+      "bank",
+      "expiry",
+      "amount",
+      "guarantee",
+      "applicant",
+      "expiry date",
+      "beneficiary",
+      "guarantee number"
+    ],
+    "EXPERIENCE": [
+      "contract",
+      "value",
+      "work",
+      "completion",
+      "contractor",
+      "of work",
+      "registrar",
+      "annual value"
+    ],
+    "GST": [
+      "business",
+      "of business",
+      "regular",
+      "common portal",
+      "gst common",
+      "common",
+      "registration",
+      "of registration"
+    ],
+    "MSME": [
+      "udyam",
+      "enterprise",
+      "udyam registration",
+      "msme",
+      "of enterprise",
+      "certificate udyam",
+      "classification",
+      "location"
+    ],
+    "PAN": [
+      "tax department",
+      "account",
+      "account number",
+      "permanent account",
+      "permanent",
+      "department",
+      "incorporation formation",
+      "formation"
+    ],
+    "TURNOVER": [
+      "financial",
+      "turnover",
+      "rs",
+      "financial year",
+      "year",
+      "udin",
+      "inr",
+      "year rs"
+    ]
+  }
+}

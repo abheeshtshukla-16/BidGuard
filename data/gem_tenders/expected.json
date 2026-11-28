@@ -1,0 +1,9 @@
+{
+  "_note": "Hand-verified values read from the Bid Details table of each real GeM PDF. Used to evaluate the tender clause parser.",
+  "GEM_BIDDING_DOCUMENT20250514053506280.pdf": {"turnover": 4300000, "experience": 5, "emd": 150000, "mse_exemption": false, "bid_end_date": "2025-05-28"},
+  "GeM-Bid-Doc-Bid-No.-GEM2026B7505179.pdf": {"turnover": 50000000, "experience": 3, "emd": 3165809, "mse_exemption": true, "bid_end_date": "2026-06-06"},
+  "GeM-Bidding-5626382.pdf": {"turnover": 150000000, "experience": 5, "emd": null, "mse_exemption": true, "bid_end_date": "2023-12-11"},
+  "GeM-Bidding-8215399_4.pdf": {"turnover": 50000000, "experience": 5, "emd": 300000, "mse_exemption": false, "bid_end_date": "2025-08-25"},
+  "GeM-Bidding-9755523-14-08-26.pdf": {"turnover": 475000, "experience": 3, "emd": null, "mse_exemption": true, "bid_end_date": "2026-08-24"},
+  "tenders-GeM-Bidding-8240286-068a6fc91304eb9-17142425.pdf": {"turnover": 400000, "experience": 3, "emd": 50000, "mse_exemption": true, "bid_end_date": "2025-08-29"}
+}
