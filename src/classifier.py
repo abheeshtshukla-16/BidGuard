@@ -1,15 +1,4 @@
-"""
-Stage 2 — Document classification.
 
-TF-IDF features + three classic classifiers are compared:
-    Multinomial Naive Bayes  vs  Logistic Regression  vs  Linear SVM
-Train  = documents written with templates 0-2
-Test   = documents written with the HELD-OUT template 3 (unseen wording)
-
-The best model (by macro-F1) is saved to models/doc_classifier.joblib.
-
-Usage:  python src/classifier.py
-"""
 import json
 import warnings
 from pathlib import Path
@@ -39,7 +28,7 @@ REPORTS = ROOT / "reports"
 
 
 def make_vectorizer():
-    # lowercase word uni+bi-grams; numbers are replaced so IDs/amounts don't become features
+
     return TfidfVectorizer(lowercase=True, ngram_range=(1, 2), min_df=2, sublinear_tf=True,
                            token_pattern=r"(?u)\b[a-zA-Z][a-zA-Z]+\b")
 
@@ -91,7 +80,6 @@ def train_and_compare():
     plt.tight_layout()
     plt.savefig(REPORTS / "confusion_matrix.png", dpi=150)
 
-    # top words per class (interpretability, nice for the report)
     vec, clf = pipe.named_steps["tfidf"], pipe.named_steps["clf"]
     top = {}
     if hasattr(clf, "coef_"):
@@ -142,39 +130,6 @@ def learning_curve(sizes=(2, 5, 10, 20, 50, 100, None), repeats=5):
     plt.savefig(REPORTS / "learning_curve.png", dpi=150)
     lc.to_csv(REPORTS / "learning_curve.csv", index=False)
     return lc
-
-
-BERT_DIR = ROOT / "models" / "distilbert"
-
-
-def bert_available():
-    if not (BERT_DIR / "config.json").exists():
-        return False
-    try:
-        import torch  # noqa: F401
-        import transformers  # noqa: F401
-        return True
-    except ImportError:
-        return False
-
-
-class BertClassifier:
-    """Fine-tuned DistilBERT (trained on Colab with colab/train_distilbert.py). CPU inference is fine."""
-
-    def __init__(self, path=BERT_DIR):
-        import torch
-        from transformers import AutoModelForSequenceClassification, AutoTokenizer
-        self.torch = torch
-        self.name = "DistilBERT (fine-tuned)"
-        self.tok = AutoTokenizer.from_pretrained(path)
-        self.model = AutoModelForSequenceClassification.from_pretrained(path).eval()
-
-    def predict(self, text):
-        enc = self.tok(text, truncation=True, max_length=256, return_tensors="pt")
-        with self.torch.no_grad():
-            p = self.torch.softmax(self.model(**enc).logits[0], -1)
-        i = int(p.argmax())
-        return self.model.config.id2label[i], float(p[i])
 
 
 class DocClassifier:

@@ -1,19 +1,4 @@
-"""
-Synthetic data generator for BidGuard.
 
-Produces (all labels are known because we generate the data ourselves):
-  data/synthetic/docs.csv     - ~1500 bidder documents (text + type + true fields)
-                                 used to train/test the document classifier and
-                                 to evaluate entity extraction
-  data/synthetic/cases/       - ~200 test cases: tender.pdf + bidder/*.pdf
-  data/synthetic/cases.jsonl  - ground truth for every case (expected flags)
-
-Faults injected into test cases:
-  missing_doc, low_turnover, low_experience, expired_emd, name_mismatch, pan_mismatch
-(plus 'clean' cases with no fault).
-
-Usage:  python src/generate_data.py --n-docs 1500 --n-cases 200
-"""
 import argparse
 import csv
 import json
@@ -35,7 +20,7 @@ from templates import BOILERPLATE, DISTRACTORS, DOC_TYPES, HELD_OUT_TEMPLATE, TE
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "data" / "synthetic"
-GEM_DIR = ROOT / "data" / "gem_tenders"
+GEM_DIR = ROOT / "data" / "real"
 
 fake = Faker("en_IN")
 R = random.Random()

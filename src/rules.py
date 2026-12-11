@@ -1,10 +1,4 @@
-"""
-Stage 4 — Tender clause parsing + rule-based compliance checking.
 
-parse_tender(text)  -> tender dict with a list of structured requirements
-check_compliance(tender, docs) -> one result row per requirement:
-    {requirement, status (COMPLIANT / MISSING / MISMATCH), evidence, reason}
-"""
 import re
 from collections import Counter
 
@@ -33,11 +27,6 @@ def fmt_rs(v):
         return f"Rs {v / 1e5:.2f} Lakh".replace(".00 ", " ")
     return f"Rs {v:,.0f}"
 
-
-# ---------------------------------------------------------------------------
-# Tender parsing (keyword + regex rules). Works on synthetic tenders and on
-# the "Bid Details" table of real GeM bid PDFs.
-# ---------------------------------------------------------------------------
 def clean_tender_text(text):
     text = re.sub(r"\(cid:\d+\)", " ", text)          # pdfplumber glyph codes
     text = re.sub(r"[^\x00-\x7F₹]+", " ", text)       # drop Hindi / non-ASCII
@@ -116,9 +105,6 @@ def describe_requirement(r):
     return base
 
 
-# ---------------------------------------------------------------------------
-# Compliance checking
-# ---------------------------------------------------------------------------
 def reference_name(docs):
     """Bidder name taken from the GST certificate, else the most common name."""
     for d in docs:

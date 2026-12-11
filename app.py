@@ -13,7 +13,6 @@ import streamlit as st
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "src"))
 
-from classifier import bert_available  # noqa: E402
 from pipeline import run  # noqa: E402
 
 CASES_DIR = ROOT / "data" / "synthetic" / "cases"
@@ -24,7 +23,7 @@ COLOR = {"COMPLIANT": "#d9f2e3", "MISSING": "#f9d6d5", "MISMATCH": "#fdecc8"}
 st.set_page_config(page_title="BidGuard", page_icon="🛡️", layout="wide")
 st.title("🛡️ BidGuard")
 st.caption("Automated compliance checker for e-procurement bids: document classification "
-           "(TF-IDF + Linear SVM or fine-tuned DistilBERT), entity extraction (regex + spaCy NER) and rule-based eligibility checks.")
+           "(TF-IDF + Linear SVM), entity extraction (regex + spaCy NER) and rule-based eligibility checks.")
 
 
 @st.cache_data
@@ -43,11 +42,6 @@ def case_label(c):
 with st.sidebar:
     st.header("Input")
     mode = st.radio("Source", ["Sample test case", "Upload files"])
-    models = {"TF-IDF + Linear SVM": "svm"}
-    if bert_available():
-        models["DistilBERT (fine-tuned)"] = "bert"
-    model = models[st.radio("Document classifier", list(models),
-                            help="DistilBERT appears once models/distilbert/ is downloaded from Colab")]
     ocr_fix = st.checkbox("OCR correction", value=True, help="Fix look-alike characters (0/O, 1/l, 5/S, 8/B) before extraction")
     case = None
     if mode == "Sample test case":
@@ -80,7 +74,7 @@ if not tender_file or not bidder_files:
     st.stop()
 
 with st.spinner("Running pipeline..."):
-    report = run(tender_file, bidder_files, tender_name, bidder_names, ocr_fix=ocr_fix, model=model)
+    report = run(tender_file, bidder_files, tender_name, bidder_names, ocr_fix=ocr_fix)
 
 # ------------------------------------------------------------------ verdict
 res = report["compliance"]

@@ -1,3 +1,0 @@
-# Optional: only needed to USE the fine-tuned DistilBERT locally (training happens on Colab)
-torch==2.5.1
-transformers==4.46.3

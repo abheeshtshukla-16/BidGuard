@@ -1,15 +1,4 @@
-"""
-Stage 3 — Entity extraction.
 
-Two techniques are combined:
-  * Regular expressions for fields that have a fixed format
-    (GSTIN, PAN, Udyam number, dates, rupee amounts).
-  * spaCy's pre-trained NER model (en_core_web_sm) as a fallback for the
-    company name, which has no fixed format.
-
-Every extractor returns plain Python values so the rule engine can compare
-them against tender thresholds.
-"""
 import re
 from datetime import date
 

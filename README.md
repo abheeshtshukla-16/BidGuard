@@ -11,7 +11,6 @@
 ![scikit-learn](https://img.shields.io/badge/scikit--learn-1.5-F7931E?logo=scikitlearn&logoColor=white)
 ![spaCy](https://img.shields.io/badge/spaCy-3.8-09A3D5?logo=spacy&logoColor=white)
 ![Streamlit](https://img.shields.io/badge/Streamlit-1.40-FF4B4B?logo=streamlit&logoColor=white)
-![HuggingFace](https://img.shields.io/badge/DistilBERT-optional-FFD21E?logo=huggingface&logoColor=black)
 
 </div>
 
@@ -44,7 +43,7 @@ flowchart LR
     E1 --> P[Tender clause parser<br/><i>regex + keyword rules</i>]
     P --> R[(Requirements<br/>turnover ≥ X · exp ≥ N yrs<br/>EMD · GST · PAN · MSE)]
 
-    E2 --> C[2 · Document classifier<br/><i>TF-IDF + Linear SVM<br/>or DistilBERT</i>]
+    E2 --> C[2 · Document classifier<br/><i>TF-IDF + Linear SVM</i>]
     C --> N[3 · Entity extraction<br/><i>regex + spaCy NER<br/>+ OCR correction</i>]
 
     R --> K{4 · Compliance<br/>rule engine}
@@ -56,7 +55,7 @@ flowchart LR
 | # | Stage | What it does | Technique | File |
 |---|---|---|---|---|
 | 1 | **Text extraction** | Turns PDF/TXT into clean text, removing glyph codes and Hindi text from GeM PDFs | `pdfplumber` + regex cleaning | [`src/extract_text.py`](src/extract_text.py) |
-| 2 | **Document classification** | Labels each bidder file as one of 6 types: `GST · PAN · TURNOVER · EXPERIENCE · EMD · MSME` | TF-IDF (word 1–2 grams), comparing **Naive Bayes / Logistic Regression / Linear SVM**; optional fine-tuned **DistilBERT** | [`src/classifier.py`](src/classifier.py) |
+| 2 | **Document classification** | Labels each bidder file as one of 6 types: `GST · PAN · TURNOVER · EXPERIENCE · EMD · MSME` | TF-IDF (word 1–2 grams), comparing **Naive Bayes / Logistic Regression / Linear SVM** | [`src/classifier.py`](src/classifier.py) |
 | 3 | **Entity extraction** | Pulls out GSTIN (with the official mod-36 checksum), PAN, Udyam no., dates, ₹ amounts (lakh/crore) and the company name | **Regex** for fixed-format fields, **spaCy NER** as a fallback for names, **OCR look-alike correction** (0/O, 1/l, 5/S, 8/B) | [`src/entities.py`](src/entities.py) |
 | 4 | **Tender parsing + rules** | Reads the requirements from the tender, then checks: Is the document present? Is the threshold met? Is the EMD still valid? Do the names match across documents (fuzzy match)? Does the PAN match the GSTIN? Does an MSE exemption apply? | Rule engine + `rapidfuzz` | [`src/rules.py`](src/rules.py) |
 | — | **Orchestration** | Runs stages 1–4 from start to finish | — | [`src/pipeline.py`](src/pipeline.py) |
@@ -91,27 +90,13 @@ python src/pipeline.py data/synthetic/cases/gem_01
 
 ---
 
-## 🤖 Optional: fine-tuned DistilBERT (Google Colab)
-
-`colab/train_distilbert.py` fine-tunes `distilbert-base-uncased` on **the same train / held-out split** as the TF-IDF
-models, so you can compare the results directly.
-
-1. In Colab, go to **Runtime → Change runtime type → T4 GPU**
-2. Upload `colab/train_distilbert.py` and `data/synthetic/docs.csv`
-3. Run `!python train_distilbert.py` (about 5–10 min, or about 1 min with `--no-curve`)
-4. Download `bidguard_distilbert.zip` and unzip it into `models/`
-5. Run `pip install -r requirements-bert.txt` and then `python src/evaluate.py`. DistilBERT is added to the results,
-   and the UI gets a *"DistilBERT (fine-tuned)"* option.
-
----
-
 ## 🗂️ Data
 
 There is no public dataset of bidder submissions, because GST certificates, PANs and financial statements are
 confidential. BidGuard uses two kinds of data instead:
 
 **1. Real public GeM tenders.** These are 6 bid PDFs published by NITI Aayog, CAG, IIT Kanpur, SBI, BIS and the Ministry of Shipping.
-Their eligibility values were checked by hand and stored in [`data/gem_tenders/expected.json`](data/gem_tenders/expected.json).
+Their eligibility values were checked by hand and stored in [`data/real/expected.json`](data/real/expected.json).
 
 **2. Synthetic bidder documents that we generated ourselves.** [`src/generate_data.py`](src/generate_data.py) fills 4 templates per
 document type with fake Indian company data (Faker `en_IN`, with GSTINs and PANs in a valid format) and renders them as PDFs.
@@ -173,16 +158,15 @@ BidGuard/
 ├── app.py                    # Streamlit UI
 ├── src/
 │   ├── extract_text.py       # stage 1: PDF/TXT → clean text
-│   ├── classifier.py         # stage 2: TF-IDF + NB/LR/SVM (+ DistilBERT wrapper)
+│   ├── classifier.py         # stage 2: TF-IDF + NB/LR/SVM
 │   ├── entities.py           # stage 3: regex + spaCy NER + OCR correction
 │   ├── rules.py              # stage 4: tender parsing + compliance rules
 │   ├── pipeline.py           # end-to-end orchestration
 │   ├── templates.py          # document / tender templates
 │   ├── generate_data.py      # synthetic data + test cases
 │   └── evaluate.py           # all metrics → reports/
-├── colab/train_distilbert.py # optional transformer fine-tuning
 ├── data/
-│   ├── gem_tenders/          # real GeM PDFs + expected.json
+│   ├── real/                 # 6 real GeM tender PDFs + expected.json
 │   └── synthetic/            # docs.csv, cases.jsonl, cases/*
 ├── models/                   # trained classifier
 ├── reports/                  # results.md, confusion matrices, learning curve

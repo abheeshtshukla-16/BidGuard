@@ -28,7 +28,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 SYN = ROOT / "data" / "synthetic"
-GEM = ROOT / "data" / "gem_tenders"
+GEM = ROOT / "data" / "real"
 REPORTS = ROOT / "reports"
 STATUSES = [COMPLIANT, MISSING, MISMATCH]
 
@@ -227,29 +227,9 @@ def main():
 
     cls = json.loads((REPORTS / "classification.json").read_text()) if (REPORTS / "classification.json").exists() else None
     cls_txt = ""
-    bert_json = ROOT / "models" / "distilbert_results.json"
-    if cls and bert_json.exists():
-        b = json.loads(bert_json.read_text())
-        cls["results"].append({"model": "DistilBERT (fine-tuned, Colab)", "accuracy": b["accuracy"],
-                               "macro_f1": b["macro_f1"]})
-        if b.get("learning_curve"):
-            lc = pd.concat([pd.read_csv(REPORTS / "learning_curve.csv"), pd.DataFrame(b["learning_curve"])])
-            fig, ax = plt.subplots(figsize=(6.5, 4))
-            for name, g in lc.groupby("model"):
-                ax.plot(g.per_class, g.macro_f1, marker="o", label=name)
-            ax.set_xscale("log")
-            ax.set_xlabel("training documents per class (log scale)")
-            ax.set_ylabel("macro-F1 (held-out template)")
-            ax.set_title("Learning curve: classic models vs DistilBERT")
-            ax.grid(alpha=0.3)
-            ax.legend()
-            plt.tight_layout()
-            plt.savefig(REPORTS / "learning_curve_with_bert.png", dpi=150)
     if cls:
         cls_txt = (md_table(pd.DataFrame(cls["results"])) + f"\n\nBest: **{cls['best']}**\n\n"
                    "![confusion matrix](confusion_matrix.png)\n\n![learning curve](learning_curve.png)")
-        if (REPORTS / "learning_curve_with_bert.png").exists():
-            cls_txt += "\n\n![learning curve with DistilBERT](learning_curve_with_bert.png)"
 
     md = f"""# BidGuard - Evaluation Results
 
